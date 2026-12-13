@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MiniMax H3 · Colab ComfyUI 3D 状态栏</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=desktop5">
+<link id="pixel-theme" rel="stylesheet" href="pixel.css?v=views3" media="not all">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="town" hidden>
+  <div id="stage"></div>
+  <div id="labels"></div>
+  <div class="vignette"></div>
+  <div class="brand">
+    <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="28" cy="28" r="18" stroke-width="2"/>
+      <ellipse cx="28" cy="28" rx="28" ry="8" transform="rotate(-38 28 28)" stroke-width="2"/>
+      <path fill="currentColor" d="M28 13Q29 27 41 28Q29 29 28 43Q27 29 15 28Q27 27 28 13Z"/>
+      <circle cx="10" cy="12" r="2" fill="currentColor"/>
+    </svg>
+    <div>星轨小镇<small>MINIMAX H3 &nbsp; / &nbsp; COLAB COMFYUI</small></div>
+  </div>
+  <div id="progress"></div>
+  <div id="settings"></div>
+  <div id="readout"></div>
+</div>
+
+<header id="hud">
+  <span id="demo-mode" class="pill" hidden></span>
+  <div id="town-status"><div id="pill" class="pill" data-state="待机" role="status">待机</div></div>
+  <button id="topmost" class="chip-btn" aria-pressed="false" title="当前版本暂不可用" disabled>置顶</button>
+  <button id="reset-view" class="chip-btn" title="镜头回到默认俯视角">复位视角</button>
+  <div id="view-switch" role="group" aria-label="状态栏视图">
+    <button class="chip-btn" type="button" data-view="2d" aria-pressed="true">2D</button>
+    <button class="chip-btn" type="button" data-view="pixel" aria-pressed="false">像素</button>
+    <button class="chip-btn" type="button" data-view="3d" aria-pressed="false">3D</button>
+  </div>
+</header>
+
+<div id="town-log">
+  <section id="terminal" aria-label="控制台日志">
+    <div class="term-head"><span class="dot"></span>控制台日志</div>
+    <pre id="log"></pre>
+  </section>
+</div>
+
+<main id="classic" aria-label="2D 状态栏" hidden>
+  <div class="classic-window">
+    <header class="classic-heading">
+      <svg aria-hidden="true" viewBox="0 0 40 40" class="orbit-mark" width="40" height="40">
+        <circle cx="20" cy="20" r="14" fill="#ffd782" stroke="currentColor" stroke-width="2.4"/>
+        <ellipse cx="20" cy="20" rx="21" ry="6" transform="rotate(-35 20 20)" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <path d="M6 2v8M2 6h8M33 29v8M29 33h8" stroke="currentColor" stroke-width="2.6"/>
+      </svg>
+      <h1>星轨小镇 <span>MiniMax H3 · Colab ComfyUI</span></h1>
+    </header>
+    <section class="classic-journey" aria-label="启动进度">
+      <div class="classic-mascot" aria-hidden="true"></div>
+      <div class="journey-content">
+        <div class="journey-title"><h2>启动进度</h2><div id="classic-status"></div></div>
+        <p id="classic-telemetry"></p>
+        <p id="classic-notice"></p>
+        <ol id="classic-steps"></ol>
+        <progress id="classic-progress" max="100" value="0" aria-label="启动进度"></progress>
+      </div>
+    </section>
+    <section class="classic-controls" aria-label="启动设置">
+      <div class="classic-caption">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M5 9h14v10H5z M9 5v4m6-4v4M2 12h3m14 0h3M2 16h3m14 0h3M9 19v3m6-3v3M9 13h6v3H9z"/></svg>GPU 选择</h2>
+        <p id="classic-qualifications"></p>
+      </div>
+      <div id="classic-actions" role="group" aria-label="启动操作">
+        <button type="button" data-action="auto" disabled><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>先L4后A100</button>
+        <button type="button" data-action="l4" disabled><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M4 6h16v12H4z M8 10h4v4H8z M16 11v2"/></svg>抢 L4</button>
+        <button type="button" data-action="a100" disabled><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M4 6h16v12H4z M8 10h4v4H8z M16 11v2"/></svg>抢 A100</button>
+        <button type="button" data-action="open" disabled><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M14 4h6v6m0-6L10 14m0-9H4v15h15v-6"/></svg>打开界面</button>
+        <button type="button" data-action="upload" disabled><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M4 15v5h16v-5M12 4v12M7 9l5-5 5 5"/></svg>传成品到Drive</button>
+        <button type="button" data-action="reconnect" disabled><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M10 8l3-3a5 5 0 0 1 7 7l-3 3M14 16l-3 3a5 5 0 0 1-7-7l3-3m2 6 6-6"/></svg>重连隧道</button>
+        <button type="button" data-action="cancel" disabled><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M5 5h14v14H5z"/></svg>停止等待</button>
+        <button type="button" data-action="release" disabled><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg>释放 GPU</button>
+        <button type="button" data-action="check" disabled><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M4 11a8 8 0 0 1 14-5l2 3m0-6v6h-6M20 13a8 8 0 0 1-14 5l-2-3m0 6v-6h6"/></svg>刷新状态</button>
+      </div>
+      <div id="classic-config"></div>
+      <h2 class="tools-title"><svg viewBox="0 0 24 24" aria-hidden="true" class="line-icon" width="18" height="18"><path d="M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z"/></svg>常用操作</h2>
+    </section>
+    <div id="classic-log"></div>
+  </div>
+</main>
+
+<div id="tooltip" hidden></div>
+
+<div id="town-config">
+  <div id="config-pop" class="pop" hidden>
+    <div class="pop-title">抢卡参数</div>
+    <fieldset aria-label="抢卡参数">
+      <label class="row"><input type="checkbox" id="cfg-unlimited"> 不限时一直抢</label>
+      <label class="row">等待 <input type="number" id="cfg-minutes" min="0" max="1440" step="1"> 分钟</label>
+      <label class="row">重试间隔 <select id="cfg-interval"></select></label>
+      <label class="row">预设 <select id="cfg-preset"></select></label>
+    </fieldset>
+    <button class="pop-close" id="cfg-close">完成</button>
+  </div>
+</div>
+
+<div id="dev" hidden></div>
+
+<script type="module" src="app.js?v=desktop5"></script>
+</body>
+</html>

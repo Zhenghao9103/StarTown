@@ -1,0 +1,45 @@
+# Local state and credentials
+.env
+.env.*
+state/
+*.pem
+*.key
+*.log
+*.bak
+*.bak-*
+application_default_credentials.json
+**/client_secret*.json
+**/credentials.json
+**/token.json
+
+# Tooling and private workspace notes
+.agents/
+.orca/
+.vscode/
+.idea/
+ORCA-CHAT.md
+reference.png
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+Thumbs.db
+.DS_Store
+
+# Build outputs
+desktop-preview/bin/
+desktop-preview/live/
+*.exe
+*.dll
+*.zip
+
+# Keep private workflows, plugins and local state outside the source release
+.h3-frontend-cache/
+workflows/
+agy-colab-train/
+**/client*.json
+**/h3-active-session*
+**/h3-progress.json
+node_modules/
+openspec/
